@@ -111,7 +111,10 @@ export default function TradeHistoryTable({ trades, onDelete, onEdit, unit = 'mo
                       {copiedId === t.id ? '✓' : '⇗'}
                     </IconAction>
                     {t.screenshot_url && (
-                      <IconAction onClick={() => setLightbox(t.screenshot_url)} title="View chart">🖼</IconAction>
+                      <IconAction onClick={() => setLightbox(t.screenshot_url)} title="View before chart">🖼</IconAction>
+                    )}
+                    {t.screenshot_url_after && (
+                      <IconAction onClick={() => setLightbox(t.screenshot_url_after)} title="View after chart">🏁</IconAction>
                     )}
                     {onEdit && (
                       <IconAction onClick={() => onEdit(t)}

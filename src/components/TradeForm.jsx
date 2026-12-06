@@ -36,8 +36,13 @@ export default function TradeForm({ open, onClose, onSubmit, userId, initial = n
   const [rrTouched, setRrTouched] = useState(false)
   const [customSym, setCustomSym] = useState(false)
   const [autoCalc, setAutoCalc] = useState(false)
-  const [file, setFile] = useState(null)
-  const [preview, setPreview] = useState(null)
+  // Two screenshot slots: 'before' is the entry/setup chart; 'after' is the
+  // post-exit outcome chart. Legacy trades only have 'before' — their old
+  // `screenshot_url` column is what `shot.before` writes back to.
+  const [shot, setShot] = useState({
+    before: { file: null, preview: null },
+    after:  { file: null, preview: null },
+  })
   const [err, setErr] = useState(null)
 
   // The user's own vocabulary, so a tag they invented once is one keystroke
@@ -87,25 +92,36 @@ export default function TradeForm({ open, onClose, onSubmit, userId, initial = n
     setAutoCalc(true)
   }, [form.entry, form.exit, form.qty, form.side, form.contractSize, pnlTouched])
 
-  function onPickFile(e) {
-    const f = e.target.files?.[0]
-    if (!f) return
-    if (!f.type.startsWith('image/')) { setErr('Please choose an image file.'); return }
-    if (f.size > 6 * 1024 * 1024) { setErr('Image must be under 6 MB.'); return }
-    setErr(null)
-    setFile(f)
-    setPreview(URL.createObjectURL(f))
+  function onPickFile(slot) {
+    return (e) => {
+      const f = e.target.files?.[0]
+      if (!f) return
+      if (!f.type.startsWith('image/')) { setErr('Please choose an image file.'); return }
+      if (f.size > 6 * 1024 * 1024) { setErr('Image must be under 6 MB.'); return }
+      setErr(null)
+      setShot((s) => {
+        if (s[slot].preview) URL.revokeObjectURL(s[slot].preview)
+        return { ...s, [slot]: { file: f, preview: URL.createObjectURL(f) } }
+      })
+    }
   }
 
-  function removeFile() {
-    setFile(null)
-    if (preview) URL.revokeObjectURL(preview)
-    setPreview(null)
+  function removeFile(slot) {
+    setShot((s) => {
+      if (s[slot].preview) URL.revokeObjectURL(s[slot].preview)
+      return { ...s, [slot]: { file: null, preview: null } }
+    })
   }
 
   function resetAll() {
     setForm(blank()); setRating(6); setPnlTouched(false); setCsTouched(false); setRrTouched(false); setAutoCalc(false)
-    setCustomSym(false); removeFile(); setErr(null)
+    setCustomSym(false)
+    setShot((s) => {
+      if (s.before.preview) URL.revokeObjectURL(s.before.preview)
+      if (s.after.preview) URL.revokeObjectURL(s.after.preview)
+      return { before: { file: null, preview: null }, after: { file: null, preview: null } }
+    })
+    setErr(null)
   }
 
   // Prefill when opening to edit an existing trade; reset for a new one.
@@ -134,12 +150,16 @@ export default function TradeForm({ open, onClose, onSubmit, userId, initial = n
       setRrTouched(true)   // keep the stored R:R
       setCsTouched(false)
       setCustomSym(!ASSET_GROUPS.some((g) => g.items.includes(initial.symbol)))
-      setFile(null)
       // The stored value is a storage path, not a URL — the bucket is private,
       // so displaying it needs a short-lived signed link. Legacy rows holding
       // a full URL pass straight through.
-      setPreview(null)
-      screenshotSrc(initial.screenshot_url).then((src) => setPreview(src))
+      setShot({ before: { file: null, preview: null }, after: { file: null, preview: null } })
+      screenshotSrc(initial.screenshot_url).then((src) => {
+        if (src) setShot((s) => ({ ...s, before: { file: null, preview: src } }))
+      })
+      screenshotSrc(initial.screenshot_url_after).then((src) => {
+        if (src) setShot((s) => ({ ...s, after: { file: null, preview: src } }))
+      })
       setErr(null)
     } else {
       resetAll()
@@ -152,10 +172,16 @@ export default function TradeForm({ open, onClose, onSubmit, userId, initial = n
     setSaving(true)
     setErr(null)
     try {
-      // Keep the existing screenshot on edit unless a new one is picked or it
-      // was removed (preview cleared).
-      let screenshot_url = preview ? (initial?.screenshot_url || null) : null
-      if (file) screenshot_url = await uploadScreenshot(file, userId)
+      // For each slot: upload if the user picked a new file; keep the
+      // existing stored value if the preview is still showing an already-
+      // saved screenshot; drop it if the slot was cleared.
+      const resolveSlot = async (slot, existing) => {
+        const s = shot[slot]
+        if (s.file) return await uploadScreenshot(s.file, userId)
+        return s.preview ? (existing || null) : null
+      }
+      const screenshot_url = await resolveSlot('before', initial?.screenshot_url)
+      const screenshot_url_after = await resolveSlot('after', initial?.screenshot_url_after)
 
       const record = {
         symbol: form.symbol.toUpperCase() || 'N/A',
@@ -174,6 +200,7 @@ export default function TradeForm({ open, onClose, onSubmit, userId, initial = n
         // in an unusual spelling is stored the same as the picked one.
         tags: normaliseTags(form.tags),
         screenshot_url,
+        screenshot_url_after,
         traded_at: new Date(form.traded_at).toISOString(),
       }
       const res = await onSubmit(record)
@@ -313,28 +340,24 @@ export default function TradeForm({ open, onClose, onSubmit, userId, initial = n
               <div style={{ paddingTop: 6 }}><RatingSlider value={rating} onChange={setRating} /></div>
             </div>
 
-            {/* Screenshot */}
+            {/* Screenshots — one for the setup before entry, one for the
+                outcome after exit. Both are optional. */}
             <div style={{ marginTop: 16 }}>
-              <label style={labelStyle}>Trade Screenshot</label>
-              {preview ? (
-                <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--stroke)' }}>
-                  <img src={preview} alt="trade" style={{ width: '100%', maxHeight: 240, objectFit: 'contain', background: 'var(--input-bg)', display: 'block' }} />
-                  <button type="button" onClick={removeFile}
-                    style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(4,7,6,0.75)', color: '#fff', borderRadius: 8, padding: '5px 9px', fontSize: 12 }}>
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <label style={{
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
-                  border: '1px dashed var(--stroke)', borderRadius: 12, padding: '22px', cursor: 'pointer',
-                  color: 'var(--text-3)', fontSize: 13, background: 'var(--input-bg)',
-                }}>
-                  <span style={{ fontSize: 22 }}>🖼️</span>
-                  <span>Click to upload a chart screenshot (PNG/JPG, ≤ 6 MB)</span>
-                  <input type="file" accept="image/*" onChange={onPickFile} style={{ display: 'none' }} />
-                </label>
-              )}
+              <label style={labelStyle}>Chart Screenshots</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+                <ScreenshotSlot
+                  label="Before (entry / setup)"
+                  preview={shot.before.preview}
+                  onPick={onPickFile('before')}
+                  onRemove={() => removeFile('before')}
+                />
+                <ScreenshotSlot
+                  label="After (exit / outcome)"
+                  preview={shot.after.preview}
+                  onPick={onPickFile('after')}
+                  onRemove={() => removeFile('after')}
+                />
+              </div>
             </div>
 
             <div style={{ marginTop: 14 }}>
@@ -404,6 +427,35 @@ function PnlBreakdown({ form }) {
       <span style={{ fontFamily: 'var(--mono)', fontWeight: 700, fontSize: 15, color: pos ? 'var(--mint)' : 'var(--red)' }}>
         = {fmt(pnl)}
       </span>
+    </div>
+  )
+}
+
+function ScreenshotSlot({ label, preview, onPick, onRemove }) {
+  return (
+    <div>
+      <div style={{ fontSize: 11, color: 'var(--text-3)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.4 }}>
+        {label}
+      </div>
+      {preview ? (
+        <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--stroke)' }}>
+          <img src={preview} alt={label} style={{ width: '100%', maxHeight: 200, objectFit: 'contain', background: 'var(--input-bg)', display: 'block' }} />
+          <button type="button" onClick={onRemove}
+            style={{ position: 'absolute', top: 6, right: 6, background: 'rgba(4,7,6,0.75)', color: '#fff', borderRadius: 8, padding: '4px 8px', fontSize: 11 }}>
+            Remove
+          </button>
+        </div>
+      ) : (
+        <label style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
+          border: '1px dashed var(--stroke)', borderRadius: 12, padding: '22px 14px', cursor: 'pointer',
+          color: 'var(--text-3)', fontSize: 12, background: 'var(--input-bg)', textAlign: 'center',
+        }}>
+          <span style={{ fontSize: 20 }}>🖼️</span>
+          <span>Click to upload (PNG/JPG, ≤ 6 MB)</span>
+          <input type="file" accept="image/*" onChange={onPick} style={{ display: 'none' }} />
+        </label>
+      )}
     </div>
   )
 }
