@@ -2,9 +2,9 @@ name: Import economic events
 
 on:
   schedule:
-    # jBlanked free tier caps at 1 request/day — one call per day covers
-    # the ±14-day window via the /calendar/range/ endpoint.
-    - cron: '0 6 * * *'
+    # FMP free tier is 250 req/day — one call per run covers the window,
+    # so we can run every 6 hours to keep released actuals fresh.
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 jobs:
@@ -24,8 +24,8 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - run: python import_events.py --provider jblanked
+      - run: python import_events.py --provider fmp
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          JBLANKED_API_KEY: ${{ secrets.JBLANKED_API_KEY }}
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}

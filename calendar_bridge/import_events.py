@@ -136,7 +136,15 @@ def _jblanked(days, dump=False, dataset=None):
     return fetch(days, dump=dump)
 
 
-ADAPTERS = {"apify": _apify, "jblanked": _jblanked}
+def _fmp(days, dump=False, dataset=None):
+    # FinancialModelingPrep economic calendar. Free tier gives 250
+    # requests/day; one request covers the whole ±window. Needs FMP_API_KEY.
+    _ = dataset
+    from fmp import fetch
+    return fetch(days, dump=dump)
+
+
+ADAPTERS = {"apify": _apify, "jblanked": _jblanked, "fmp": _fmp}
 
 
 def load_from_file(path):
