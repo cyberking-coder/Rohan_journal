@@ -144,7 +144,15 @@ def _fmp(days, dump=False, dataset=None):
     return fetch(days, dump=dump)
 
 
-ADAPTERS = {"apify": _apify, "jblanked": _jblanked, "fmp": _fmp}
+def _forexfactory(days, dump=False, dataset=None):
+    # ForexFactory via faireconomy's public XML mirror. No key, no quota.
+    # Window is fixed at this-week + next-week (~14 days).
+    _ = dataset
+    from forexfactory import fetch
+    return fetch(days, dump=dump)
+
+
+ADAPTERS = {"apify": _apify, "jblanked": _jblanked, "fmp": _fmp, "forexfactory": _forexfactory}
 
 
 def load_from_file(path):
