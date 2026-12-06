@@ -2,8 +2,8 @@ name: Import economic events
 
 on:
   schedule:
-    # FMP free tier is 250 req/day — one call per run covers the window,
-    # so we can run every 6 hours to keep released actuals fresh.
+    # ForexFactory XML mirror is public — no quota. Every 6 hours keeps
+    # released actuals current.
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
@@ -24,8 +24,7 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - run: python import_events.py --provider fmp
+      - run: python import_events.py --provider forexfactory
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
