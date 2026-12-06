@@ -29,7 +29,7 @@ import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 
-BASE = "https://financialmodelingprep.com/api/v3/economic_calendar"
+BASE = "https://financialmodelingprep.com/stable/economic-calendar"
 
 IMPACT_MAP = {
     "High": "high", "high": "high",
