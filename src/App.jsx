@@ -19,6 +19,7 @@ import PlanGate from './components/PlanGate'
 import { useSubscription } from './lib/billing'
 import { limitsFor, tradesThisMonth } from './lib/plans'
 import Login from './pages/Login'
+import Landing from './pages/Landing'
 import SharedView from './pages/SharedView'
 import { useTrades } from './lib/useTrades'
 import { useBrokerAccounts } from './lib/useBrokerAccounts'
@@ -41,7 +42,12 @@ export default function App() {
   }
 
   if (authLoading) return <FullScreenLoader />
-  if (requiresAuth && !user) return <Login />
+  if (requiresAuth && !user) {
+    // ?view=signin takes a visitor straight to the login page; everything
+    // else lands them on the marketing site, where every CTA runs sign-in.
+    const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
+    return q?.get('view') === 'signin' ? <Login /> : <Landing />
+  }
 
   return <Journalized userId={user?.id ?? null} />
 }
