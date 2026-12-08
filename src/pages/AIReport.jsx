@@ -135,9 +135,16 @@ function ReportCard({ report, tz, expanded, featured = false, onToggle, onDelete
             {report.periodEnd ? ` · through ${new Date(report.periodEnd).toISOString().slice(0, 10)}` : ''}
           </div>
           {report.summary && (
-            <p style={{
-              marginTop: 10, fontSize: featured ? 14.5 : 13, color: 'var(--text-2)', lineHeight: 1.6,
-            }}>{report.summary}</p>
+            <div style={{
+              marginTop: 14, padding: featured ? '14px 16px' : '10px 14px',
+              borderRadius: 12, borderLeft: '3px solid var(--mint)',
+              background: 'linear-gradient(90deg, rgba(47,212,138,0.09), rgba(47,212,138,0.02) 60%)',
+            }}>
+              <p style={{
+                fontSize: featured ? 15 : 13, color: 'var(--text-1)',
+                lineHeight: 1.55, margin: 0, fontWeight: 500,
+              }}>{report.summary}</p>
+            </div>
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
@@ -163,26 +170,44 @@ function ReportCard({ report, tz, expanded, featured = false, onToggle, onDelete
           <motion.div
             initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 18 }}>
+            <div style={{
+              display: 'grid', gap: 12, paddingTop: 20,
+              gridTemplateColumns: featured ? 'repeat(auto-fit, minmax(300px, 1fr))' : '1fr',
+            }}>
               {report.sections.map((s, i) => {
                 const meta = toneMeta(s.tone)
                 return (
-                  <div key={i} style={{ borderLeft: `2px solid ${meta.color}`, paddingLeft: 14 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
-                      <h3 style={{ fontSize: 13.5, fontWeight: 650 }}>{s.heading}</h3>
+                  <div key={i} style={{
+                    padding: 16, borderRadius: 14,
+                    background: meta.bg, border: `1px solid ${meta.ring}`,
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                       <span style={{
-                        fontSize: 8.5, letterSpacing: '0.06em', textTransform: 'uppercase',
-                        padding: '2px 6px', borderRadius: 4, color: meta.color,
-                        border: `1px solid ${meta.color}`, opacity: 0.75,
+                        width: 24, height: 24, borderRadius: '50%',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        background: meta.color, color: '#0a0f0c',
+                        fontSize: 13, fontWeight: 700, flexShrink: 0,
+                      }}>{meta.icon}</span>
+                      <h3 style={{
+                        fontSize: 14, fontWeight: 650, lineHeight: 1.3,
+                        color: 'var(--text-1)', flex: 1, minWidth: 0,
+                      }}>{s.heading}</h3>
+                      <span style={{
+                        fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase',
+                        padding: '3px 8px', borderRadius: 999, color: meta.color,
+                        background: 'rgba(0,0,0,0.25)', fontWeight: 700, flexShrink: 0,
                       }}>{meta.label}</span>
                     </div>
-                    <p style={{ fontSize: 13, color: 'var(--text-2)', lineHeight: 1.65 }}>{s.body}</p>
+                    <p style={{
+                      fontSize: 13, color: 'var(--text-2)', lineHeight: 1.65,
+                      margin: 0,
+                    }}>{s.body}</p>
                   </div>
                 )
               })}
             </div>
             {report.model && (
-              <div style={{ fontSize: 10, color: 'var(--text-3)', marginTop: 16 }}>
+              <div style={{ fontSize: 10.5, color: 'var(--text-3)', marginTop: 18, textAlign: 'center' }}>
                 Written by {report.model}. It reads your data, not the market — treat it as a second opinion on your own notes.
               </div>
             )}

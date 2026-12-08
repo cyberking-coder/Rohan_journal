@@ -170,10 +170,10 @@ function round2(n) {
 // ---------------------------------------------------------------------------
 
 export const TONES = {
-  positive: { label: 'Strength', color: 'var(--mint)' },
-  warning: { label: 'Watch', color: 'var(--amber)' },
-  critical: { label: 'Fix', color: 'var(--red)' },
-  neutral: { label: 'Note', color: 'var(--text-2)' },
+  positive: { label: 'Strength', color: 'var(--mint)', icon: '✓', bg: 'rgba(47,212,138,0.09)', ring: 'rgba(47,212,138,0.25)' },
+  warning:  { label: 'Watch',    color: 'var(--amber)', icon: '!', bg: 'rgba(255,207,107,0.09)', ring: 'rgba(255,207,107,0.3)' },
+  critical: { label: 'Fix',      color: 'var(--red)',   icon: '×', bg: 'rgba(255,107,107,0.09)', ring: 'rgba(255,107,107,0.3)' },
+  neutral:  { label: 'Note',     color: 'var(--text-2)',icon: '•', bg: 'rgba(255,255,255,0.03)', ring: 'rgba(255,255,255,0.08)' },
 }
 
 export function toneMeta(tone) {
