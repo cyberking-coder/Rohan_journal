@@ -21,7 +21,6 @@
 // is anything that decides cost or eligibility — the week bucket and the
 // usage count are computed here.
 
-import Anthropic from 'npm:@anthropic-ai/sdk@0.71.0'
 import { createClient } from 'npm:@supabase/supabase-js@^2.45.4'
 
 const MODEL = 'claude-sonnet-5-5'
@@ -235,23 +234,37 @@ Deno.serve(async (req: Request) => {
   // whatever else is in the body simply doesn't reach the model.
   const clean = sanitise(summary)
 
-  const anthropic = new Anthropic({ apiKey })
+  const anthropic = null  // SDK removed — call the REST API directly below.
 
-  console.log('generate-report v27: calling messages.create (no output_config)')
+  console.log('generate-report v28: calling Anthropic REST (no SDK, no output_config)')
 
-  let message
+  let message: any
   try {
-    message = await anthropic.messages.create({
-      model: MODEL,
-      max_tokens: 8000,
-      system: SYSTEM,
-      messages: [{
-        role: 'user',
-        content: `Here is my closed trade history and journal. Write my performance review.\n\n${JSON.stringify(clean)}`,
-      }],
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 8000,
+        system: SYSTEM,
+        messages: [{
+          role: 'user',
+          content: `Here is my closed trade history and journal. Write my performance review.\n\n${JSON.stringify(clean)}`,
+        }],
+      }),
     })
+    const bodyText = await resp.text()
+    if (!resp.ok) {
+      console.error('generate-report v28: anthropic', resp.status, bodyText.slice(0, 500))
+      return json({ error: `The model call failed: ${resp.status} ${bodyText.slice(0, 400)}` }, 502)
+    }
+    message = JSON.parse(bodyText)
   } catch (err) {
-    console.error('generate-report v27: anthropic error', err)
+    console.error('generate-report v28: network error', err)
     return json({ error: `The model call failed: ${(err as Error).message}` }, 502)
   }
 
