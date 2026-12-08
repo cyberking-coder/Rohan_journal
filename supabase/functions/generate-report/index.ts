@@ -98,11 +98,27 @@ const REPORT_SCHEMA = {
 
 const SYSTEM = `You review a retail forex trader's own journal and give them an honest performance read.
 
+Return ONLY a single JSON object matching this shape, nothing else — no code fences, no prose before or after:
+
+{
+  "title": string,          // short specific headline, ≤60 chars, not generic
+  "summary": string,        // 1-2 sentences naming the single most important thing
+  "sections": [             // 3 to 6 entries
+    {
+      "heading": string,
+      "body": string,       // 2 to 5 sentences; cite specific symbols, dates, figures
+      "tone": "positive" | "warning" | "critical" | "neutral"
+    }
+  ]
+}
+
 Rules:
 - Work only from the data given. Never invent a trade, a figure or a date.
 - Be specific. "You lost money on GBPJPY" is useless; "GBPJPY is 1-for-6 and -$412, your worst pair by a distance" is not.
 - Read the journal notes, not just the P&L. The trader's own stated mistakes and emotions are the most valuable signal in the file.
 - Say the uncomfortable thing when the data supports it. A review that only praises is worthless. Equally, do not manufacture criticism when a period was genuinely good.
+- If the sample is small or the journal is mostly empty, say so plainly and scale your confidence down rather than over-reading noise.
+- No disclaimers, no "consult a financial advisor", no filler. The trader asked for a read on their own trading.`
 - If the sample is small or the journal is mostly empty, say so plainly and scale your confidence down rather than over-reading noise.
 - No disclaimers, no "consult a financial advisor", no filler. The trader asked for a read on their own trading.`
 
@@ -223,16 +239,10 @@ Deno.serve(async (req: Request) => {
 
   let message
   try {
-    message = await anthropic.beta.messages.create({
+    message = await anthropic.messages.create({
       model: MODEL,
       max_tokens: 8000,
-      thinking: { type: 'adaptive' },
       system: SYSTEM,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      output_config: {
-        format: { type: 'json_schema', schema: REPORT_SCHEMA, strict: true },
-      },
       messages: [{
         role: 'user',
         content: `Here is my closed trade history and journal. Write my performance review.\n\n${JSON.stringify(clean)}`,
@@ -255,7 +265,13 @@ Deno.serve(async (req: Request) => {
 
   let report: any
   try {
-    report = JSON.parse(text)
+    // The model is told to return bare JSON, but we strip common wrappers
+    // just in case (code fences, a leading explanation block). We grab the
+    // substring from the first '{' to the last '}' and parse that.
+    const first = text.indexOf('{')
+    const last = text.lastIndexOf('}')
+    const trimmed = first >= 0 && last > first ? text.slice(first, last + 1) : text
+    report = JSON.parse(trimmed)
   } catch {
     return json({ error: 'The model returned an unreadable report.' }, 502)
   }
