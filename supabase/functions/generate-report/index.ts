@@ -118,8 +118,6 @@ Rules:
 - Say the uncomfortable thing when the data supports it. A review that only praises is worthless. Equally, do not manufacture criticism when a period was genuinely good.
 - If the sample is small or the journal is mostly empty, say so plainly and scale your confidence down rather than over-reading noise.
 - No disclaimers, no "consult a financial advisor", no filler. The trader asked for a read on their own trading.`
-- If the sample is small or the journal is mostly empty, say so plainly and scale your confidence down rather than over-reading noise.
-- No disclaimers, no "consult a financial advisor", no filler. The trader asked for a read on their own trading.`
 
 // Caps chosen to be generous for a real journal entry and useless for abuse.
 const MAX_NOTE = 400
