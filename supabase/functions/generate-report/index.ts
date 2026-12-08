@@ -73,8 +73,10 @@ const REPORT_SCHEMA = {
     },
     sections: {
       type: 'array',
-      minItems: 3,
-      maxItems: 6,
+      // Anthropic's structured-output schema rejects minItems/maxItems other
+      // than 0 or 1, so the length constraint lives in the description and
+      // the system prompt rather than in the schema itself.
+      description: 'Three to six distinct sections. Each has a clear heading and a 2-5 sentence body.',
       items: {
         type: 'object',
         properties: {
