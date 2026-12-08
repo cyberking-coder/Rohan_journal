@@ -259,8 +259,9 @@ Deno.serve(async (req: Request) => {
     })
     const bodyText = await resp.text()
     if (!resp.ok) {
-      console.error('generate-report v28: anthropic', resp.status, bodyText.slice(0, 500))
-      return json({ error: `The model call failed: ${resp.status} ${bodyText.slice(0, 400)}` }, 502)
+      const stamp = new Date().toISOString()
+      console.error('generate-report v29: anthropic', resp.status, bodyText.slice(0, 500))
+      return json({ error: `[v29 ${stamp}] The model call failed: ${resp.status} ${bodyText.slice(0, 400)}` }, 502)
     }
     message = JSON.parse(bodyText)
   } catch (err) {
