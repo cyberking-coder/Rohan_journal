@@ -21,7 +21,7 @@
 // is anything that decides cost or eligibility — the week bucket and the
 // usage count are computed here.
 
-import Anthropic from 'npm:@anthropic-ai/sdk@^0.71.0'
+import Anthropic from 'npm:@anthropic-ai/sdk@0.71.0'
 import { createClient } from 'npm:@supabase/supabase-js@^2.45.4'
 
 const MODEL = 'claude-sonnet-5-5'
@@ -237,6 +237,8 @@ Deno.serve(async (req: Request) => {
 
   const anthropic = new Anthropic({ apiKey })
 
+  console.log('generate-report v27: calling messages.create (no output_config)')
+
   let message
   try {
     message = await anthropic.messages.create({
@@ -249,6 +251,7 @@ Deno.serve(async (req: Request) => {
       }],
     })
   } catch (err) {
+    console.error('generate-report v27: anthropic error', err)
     return json({ error: `The model call failed: ${(err as Error).message}` }, 502)
   }
 
