@@ -16,6 +16,7 @@ import Backtesting from './pages/Backtesting'
 import Funded from './pages/Funded'
 import Pricing from './pages/Pricing'
 import PlanGate from './components/PlanGate'
+import RulesModal from './components/RulesModal'
 import { useSubscription } from './lib/billing'
 import { limitsFor, tradesThisMonth } from './lib/plans'
 import Login from './pages/Login'
@@ -172,6 +173,8 @@ function Journalized({ userId }) {
       />
 
       <TradeForm open={formOpen} onClose={() => setFormOpen(false)} onSubmit={submitTrade} userId={userId} initial={editing} trades={trades} />
+
+      <RulesModal />
     </Shell>
   )
 }

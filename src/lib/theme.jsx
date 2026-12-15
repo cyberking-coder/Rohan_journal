@@ -24,6 +24,10 @@ export const DEFAULT_PREFS = {
   // '' means "follow the browser".
   timezone: '',
   profileVisibility: 'private',
+  // The trader's personal rules. Shown in a modal on each sign-in so
+  // they're the first thing read before placing a trade. Edited in
+  // Settings → Rules. Each rule is a short free-text line.
+  rules: [],
   // Which windows the Analysis module buckets trades into. PRD §43 is explicit
   // that these must not be hard-coded; see src/lib/sessionConfig.js.
   sessions: { preset: 'classic', mode: 'partition', sessions: null },

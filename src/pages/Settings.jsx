@@ -8,6 +8,7 @@ import { usePrefs } from '../lib/theme'
 import { useQueryParam } from '../lib/router'
 import BrokerAccounts from '../components/BrokerAccounts'
 import MetaApiConnect from '../components/MetaApiConnect'
+import RulesEditor from '../components/RulesEditor'
 import { PLANS } from '../lib/plans'
 import { cancelSubscription, useSubscription } from '../lib/billing'
 import PlanBadge from '../components/PlanBadge'
@@ -21,6 +22,7 @@ import SessionEditor from '../components/SessionEditor'
 const TABS = [
   { key: 'profile', label: 'Profile' },
   { key: 'accounts', label: 'MT5 / MT4' },
+  { key: 'rules', label: 'Rules' },
   { key: 'sharing', label: 'Sharing' },
   { key: 'preferences', label: 'Settings' },
   { key: 'billing', label: 'Billing' },
@@ -52,6 +54,12 @@ export default function Settings({ trades = [], onClearAll, brokerAccounts }) {
       <motion.div key={active} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
         {active === 'profile' && <ProfileTab />}
         {active === 'accounts' && <AccountsTab trades={trades} brokerAccounts={brokerAccounts} />}
+        {active === 'rules' && (
+          <Section title="Your trading rules"
+            subtitle="These pop up in a modal every time you sign in. Say the uncomfortable things — they work best when they're specific.">
+            <RulesEditor />
+          </Section>
+        )}
         {active === 'sharing' && <SharingTab brokerAccounts={brokerAccounts} />}
         {active === 'preferences' && <PreferencesTab trades={trades} onClearAll={onClearAll} />}
         {active === 'billing' && <BillingTab />}
