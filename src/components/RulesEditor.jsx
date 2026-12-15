@@ -116,8 +116,25 @@ export default function RulesEditor() {
           checked={rulesAutoShow}
           onChange={(e) => setPref('rulesAutoShow', e.target.checked)}
         />
-        Show my rules automatically every time I sign in
+        Show my rules automatically once per day when I open the journal
       </label>
+
+      <div style={{ marginTop: 10 }}>
+        <button
+          onClick={() => {
+            try { localStorage.removeItem('fgj_rules_seen_day') } catch {}
+            window.location.href = window.location.pathname + '?rules=show'
+          }}
+          disabled={rules.length === 0}
+          style={{
+            padding: '9px 14px', borderRadius: 10, fontSize: 12.5, fontWeight: 600,
+            background: 'transparent', color: 'var(--text-2)',
+            border: '1px solid var(--stroke)', cursor: rules.length === 0 ? 'not-allowed' : 'pointer',
+            opacity: rules.length === 0 ? 0.5 : 1,
+          }}>
+          Show my rules popup now
+        </button>
+      </div>
     </div>
   )
 }

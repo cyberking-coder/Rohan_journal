@@ -13,7 +13,12 @@ import { usePrefs } from '../lib/theme'
 // instead of a blank modal, and can opt-out of the automatic popup from
 // Settings → Rules.
 
-const SEEN_KEY = 'fgj_rules_seen_session'
+const SEEN_KEY = 'fgj_rules_seen_day'
+
+function todayKey() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 export default function RulesModal() {
   const { rules = [], rulesAutoShow = true } = usePrefs()
@@ -22,16 +27,19 @@ export default function RulesModal() {
 
   useEffect(() => {
     if (!rulesAutoShow) return
+    // Force-show override: ?rules=show in the URL skips the day gate so
+    // users (and we) can preview the modal at will.
+    const force = typeof window !== 'undefined'
+      && new URLSearchParams(window.location.search).get('rules') === 'show'
     try {
-      if (sessionStorage.getItem(SEEN_KEY)) return
+      if (!force && localStorage.getItem(SEEN_KEY) === todayKey()) return
     } catch {}
-    // Small delay so it doesn't fight the app's initial loading state.
     const t = setTimeout(() => setOpen(true), 400)
     return () => clearTimeout(t)
   }, [rulesAutoShow])
 
   const close = () => {
-    try { sessionStorage.setItem(SEEN_KEY, '1') } catch {}
+    try { localStorage.setItem(SEEN_KEY, todayKey()) } catch {}
     setOpen(false)
   }
 
