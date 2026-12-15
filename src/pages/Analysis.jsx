@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { PageHeader, Panel } from '../components/common'
+import RulesMonthlyCheckIn from '../components/RulesMonthlyCheckIn'
 import Money from '../components/Money'
 import TradingCalendar from '../components/TradingCalendar'
 import StatGrid from '../components/StatGrid'
@@ -78,6 +79,7 @@ export default function Analysis({ trades = [] }) {
   return (
     <>
       <PageHeader eyebrow="Deep Dive" title="Analysis" />
+      <RulesMonthlyCheckIn />
 
       {/* Filters */}
       <div className="card" style={{ padding: 13, marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>

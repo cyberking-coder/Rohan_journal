@@ -25,12 +25,8 @@ export default function Landing() {
       <Header onSignIn={start} onStart={start} busy={busy} />
       <Hero onStart={start} busy={busy} />
       <Features />
-      <Preview id="backtesting" title="Backtest on your broker's own prices"
-        body="Replay historical candles directly from your MT4/MT5 account. No vendor, no quota." />
-      <Preview id="ai-reports" title="AI reports on your actual trades"
-        body="Plain-language reviews of what's working and where you're leaking money — generated from your journal." />
-      <Preview id="free-tools" title="Tools, free forever"
-        body="Position size, pip value, market hours. No signup." />
+      <ToolsSection />
+      <AIReportSection />
       <Pricing onStart={start} busy={busy} />
       <Footer />
     </div>
@@ -341,6 +337,231 @@ function Preview({ id, title, body }) {
       <p style={{ marginTop: 14, fontSize: 15, color: 'var(--text-3)', maxWidth: 620, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.6 }}>{body}</p>
     </section>
   )
+}
+
+/* ─────────────────────── Tools (free forever) ─────────────────────── */
+
+function ToolsSection() {
+  const items = [
+    { icon: '⚖', title: 'Position Size Calculator', body: 'Calculate optimal lot size based on your risk tolerance and stop-loss distance.', tag: 'POPULAR', tagColor: '#ffcf6b' },
+    { icon: '⏱', title: 'Forex Market Hours',       body: 'Track real-time trading sessions and find the best times to trade forex pairs.', tag: 'LIVE', tagColor: '#2fd48a' },
+    { icon: '◉', title: 'Trader POV',                body: "View a trader's shared dashboard and deep-dive performance in read-only mode.", tag: 'COMING SOON' },
+    { icon: '✦', title: 'AI Trade Analyser',         body: 'Get AI-powered analysis and detailed reports on your trading performance.', tag: 'COMING SOON' },
+    { icon: '▶', title: 'Demo Trading',              body: 'Practise trading strategies risk-free with virtual funds.', tag: 'COMING SOON' },
+  ]
+  return (
+    <section id="free-tools" style={{
+      position: 'relative', zIndex: 2, padding: '90px clamp(18px, 4vw, 48px) 60px',
+      textAlign: 'center',
+    }}>
+      <div style={{
+        display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 18px',
+        borderRadius: 999, border: '1px solid rgba(47,212,138,0.4)',
+        color: 'var(--mint)', fontSize: 12.5, fontWeight: 600, marginBottom: 20,
+      }}>
+        <span>▦</span> Tools
+      </div>
+      <h2 style={{
+        fontFamily: 'var(--display)', fontSize: 'clamp(36px, 6vw, 68px)',
+        letterSpacing: -1.2, margin: 0, lineHeight: 1.05, color: '#fff',
+      }}>
+        Tools, <span style={{
+          color: 'var(--mint)',
+          textDecoration: 'underline',
+          textDecorationColor: 'var(--mint)',
+          textUnderlineOffset: 8,
+          textDecorationThickness: 3,
+        }}>Free Forever</span>
+      </h2>
+      <p style={{
+        marginTop: 20, fontSize: 'clamp(14px, 1.3vw, 17px)', color: 'var(--text-2)',
+        maxWidth: 640, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.6,
+      }}>
+        Essential trading tools to plan, analyse and improve your trading —
+        completely free, always.
+      </p>
+
+      <div style={{
+        marginTop: 50, display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+        gap: 16, maxWidth: 1250, margin: '50px auto 0',
+      }}>
+        {items.map((it) => (
+          <div key={it.title} style={{
+            position: 'relative', padding: '22px 20px 26px',
+            borderRadius: 18,
+            background: 'linear-gradient(180deg, rgba(20,45,34,0.55), rgba(5,20,12,0.5))',
+            border: '1px solid rgba(47,212,138,0.22)',
+            boxShadow: '0 20px 50px -30px rgba(47,212,138,0.35)',
+            textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 16, minHeight: 310,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{
+                width: 44, height: 44, borderRadius: 11,
+                background: 'rgba(47,212,138,0.12)', color: 'var(--mint)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 20, border: '1px solid rgba(47,212,138,0.25)',
+              }}>{it.icon}</div>
+              {it.tag && (
+                <span style={{
+                  fontSize: 10, letterSpacing: 0.6, fontWeight: 700,
+                  padding: '4px 10px', borderRadius: 999,
+                  color: it.tagColor || 'var(--text-3)',
+                  border: `1px solid ${it.tagColor || 'var(--stroke)'}`,
+                  background: 'rgba(0,0,0,0.3)',
+                }}>{it.tag}</span>
+              )}
+            </div>
+            <div>
+              <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.25, marginBottom: 10 }}>{it.title}</div>
+              <div style={{ fontSize: 13, color: 'var(--text-3)', lineHeight: 1.55 }}>{it.body}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* ─────────────────────── AI Report hero section ───────────────────── */
+
+function AIReportSection() {
+  return (
+    <section id="ai-reports" style={{
+      position: 'relative', zIndex: 2, padding: '90px clamp(18px, 4vw, 48px)',
+      maxWidth: 1250, margin: '0 auto',
+    }}>
+      <div style={{
+        display: 'grid', gap: 48, alignItems: 'center',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+      }}>
+        <div>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 16px',
+            borderRadius: 999, border: '1px solid rgba(47,212,138,0.4)',
+            color: 'var(--mint)', fontSize: 12.5, fontWeight: 600, marginBottom: 20,
+          }}>
+            <span>▌</span> AI Report
+          </div>
+          <h2 style={{
+            fontFamily: 'var(--display)', fontSize: 'clamp(42px, 6vw, 72px)',
+            letterSpacing: -1.5, margin: 0, lineHeight: 1.02, color: '#fff',
+          }}>
+            AI <span style={{
+              color: 'var(--mint)',
+              textDecoration: 'underline',
+              textDecorationColor: 'var(--mint)',
+              textUnderlineOffset: 10,
+              textDecorationThickness: 3,
+            }}>Report</span>
+          </h2>
+          <p style={{ marginTop: 22, fontSize: 'clamp(14px, 1.3vw, 17px)', color: 'var(--text-2)', maxWidth: 520, lineHeight: 1.6 }}>
+            Get a complete, AI-powered analysis of your trades, performance and improvement areas in one report.
+          </p>
+          <div style={{ display: 'grid', gap: 10, marginTop: 28, maxWidth: 420 }}>
+            {[
+              { icon: '▚', text: 'Performance Overview' },
+              { icon: '◎', text: 'Strengths & Weaknesses' },
+              { icon: '💡', text: 'Actionable Insights' },
+              { icon: '↗', text: 'Personalised Improvement Plan' },
+              { icon: '▤', text: 'Downloadable Report (PDF)' },
+            ].map((f) => (
+              <div key={f.text} style={{
+                display: 'flex', alignItems: 'center', gap: 12,
+                padding: '12px 18px', borderRadius: 999,
+                background: 'linear-gradient(90deg, rgba(47,212,138,0.14), rgba(47,212,138,0.02))',
+                border: '1px solid rgba(47,212,138,0.3)',
+              }}>
+                <span style={{ color: 'var(--mint)', fontSize: 16 }}>{f.icon}</span>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{f.text}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <AIReportMock />
+      </div>
+    </section>
+  )
+}
+
+function AIReportMock() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true }} transition={{ duration: 0.6 }}
+      style={{
+        position: 'relative', padding: 22, borderRadius: 18,
+        background: 'linear-gradient(180deg, rgba(10,30,22,0.95), rgba(4,14,9,0.98))',
+        border: '1px solid rgba(47,212,138,0.3)',
+        boxShadow: '0 30px 80px -30px rgba(47,212,138,0.5)',
+      }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 14 }}>
+          <span style={{ color: 'var(--mint)' }}>✦</span> AI Trade Report
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--text-3)', padding: '4px 10px', border: '1px solid var(--stroke)', borderRadius: 8 }}>
+          1 Nov – 30 Nov
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+        <div style={tile}>
+          <div style={{ fontSize: 10.5, color: 'var(--text-3)' }}>Overall Performance</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--mint)', marginTop: 4 }}>+12.6R</div>
+          <div style={{ fontSize: 11, color: 'var(--mint)', marginTop: 2 }}>▲ +18.4%</div>
+        </div>
+        <div style={tile}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', height: 70 }}>
+            <RingChart pct={67} />
+            <div style={{ position: 'absolute', textAlign: 'center' }}>
+              <div style={{ fontSize: 10, color: 'var(--text-3)' }}>Win Rate</div>
+              <div style={{ fontSize: 18, fontWeight: 800 }}>67%</div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-3)', marginTop: 4 }}>
+            <span>Wins <strong style={{ color: 'var(--mint)' }}>15</strong></span>
+            <span>Losses <strong style={{ color: 'var(--red)' }}>7</strong></span>
+            <span>Total <strong style={{ color: 'var(--text)' }}>22</strong></span>
+          </div>
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div style={tile}>
+          <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8, color: 'var(--mint)' }}>▦ AI Insights</div>
+          {['Your win rate is above average.', 'Best performance during London session.', 'Avoid trading after 8:00 PM.'].map((l) => (
+            <div key={l} style={{ display: 'flex', gap: 6, fontSize: 11, marginBottom: 6, color: 'var(--text-2)' }}>
+              <span style={{ color: 'var(--mint)' }}>✓</span>{l}
+            </div>
+          ))}
+        </div>
+        <div style={tile}>
+          <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8, color: 'var(--mint)' }}>◎ Improvement Plan</div>
+          {['Be more selective with entries.', 'Maintain 1:4+ risk-reward.', 'Focus on A+ setups only.'].map((l, i) => (
+            <div key={l} style={{ display: 'flex', gap: 6, fontSize: 11, marginBottom: 6, color: 'var(--text-2)' }}>
+              <span style={{ color: 'var(--mint)', fontWeight: 700 }}>{i + 1}</span>{l}
+            </div>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+function RingChart({ pct }) {
+  const r = 28, c = 2 * Math.PI * r
+  return (
+    <svg width="70" height="70" viewBox="0 0 70 70">
+      <circle cx="35" cy="35" r={r} stroke="rgba(255,255,255,0.08)" strokeWidth="6" fill="none" />
+      <circle cx="35" cy="35" r={r} stroke="var(--mint)" strokeWidth="6" fill="none"
+        strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)}
+        strokeLinecap="round" transform="rotate(-90 35 35)" />
+    </svg>
+  )
+}
+
+const tile = {
+  padding: 12, borderRadius: 12,
+  background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)',
 }
 
 function Pricing({ onStart, busy }) {
