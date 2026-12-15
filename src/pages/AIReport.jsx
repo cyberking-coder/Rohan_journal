@@ -7,6 +7,7 @@ import { useAiReports } from '../lib/useAiReports'
 import {
   MIN_TRADES, canGenerate, formatReset, quotaState, shapeReport, toneMeta,
 } from '../lib/aiReport'
+import AIReportDashboard from '../components/AIReportDashboard'
 
 export default function AIReport({ trades = [] }) {
   const { timezone } = usePrefs()
@@ -47,7 +48,7 @@ export default function AIReport({ trades = [] }) {
               {quota.remaining} / {quota.limit} left
             </div>
             <div style={{ fontSize: 10, color: 'var(--text-3)' }}>
-              resets in {formatReset(quota.resetsIn)} (Mon, UTC)
+              resets in {formatReset(quota.resetsIn)} (1st, UTC)
             </div>
           </div>
           <motion.button whileTap={{ scale: 0.96 }} onClick={onGenerate} disabled={!gate.ok}
@@ -95,7 +96,11 @@ export default function AIReport({ trades = [] }) {
       )}
 
       {latest && (
-        <ReportCard report={latest} tz={tz} expanded featured onDelete={() => remove(latest.id)} />
+        <>
+          <AIReportDashboard report={latest} trades={trades} />
+          <div style={{ height: 14 }} />
+          <ReportCard report={latest} tz={tz} expanded featured onDelete={() => remove(latest.id)} />
+        </>
       )}
 
       {older.length > 0 && (

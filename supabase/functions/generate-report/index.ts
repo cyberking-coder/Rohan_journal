@@ -24,7 +24,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@^2.45.4'
 
 const MODEL = 'claude-sonnet-5-5'
-const WEEKLY_QUOTA = 3
+const MONTHLY_QUOTA = 1
 const MAX_TRADES = 200
 const DAY = 86400000
 
@@ -45,15 +45,16 @@ const json = (body: unknown, status = 200) =>
     headers: { ...CORS, 'Content-Type': 'application/json' },
   })
 
-// Monday 00:00 UTC. Mirrors `weekStart` in src/lib/aiReport.js — the client
-// copy draws the reset timer, this one decides. If you change the reset rule,
-// change both; the client showing a different Monday than the server enforces
-// is the failure mode to avoid.
+// First-of-month 00:00 UTC. The ai_reports table column is still called
+// week_start, but we reuse it as the bucket key for monthly cadence — no
+// schema migration needed. If you change the reset rule, mirror it in
+// src/lib/aiReport.js so the client's reset timer agrees with what the
+// server enforces.
 function weekStartKey(ms: number): string {
   const d = new Date(ms)
-  const utc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
-  const back = (new Date(utc).getUTCDay() + 6) % 7
-  return new Date(utc - back * DAY).toISOString().slice(0, 10)
+  const year = d.getUTCFullYear()
+  const month = String(d.getUTCMonth() + 1).padStart(2, '0')
+  return `${year}-${month}-01`
 }
 
 // The report body. `strict` + a closed schema means the model cannot return a
@@ -205,10 +206,11 @@ Deno.serve(async (req: Request) => {
   if (countErr) return json({ error: `Couldn't check your quota: ${countErr.message}` }, 500)
 
   const used = count ?? 0
-  if (used >= WEEKLY_QUOTA) {
-    // Monday 00:00 UTC of next week.
-    const resetsAt = new Date(`${week}T00:00:00Z`).getTime() + 7 * DAY
-    return json({ error: 'Weekly report limit reached.', quota: { used, limit: WEEKLY_QUOTA, resetsAt } }, 429)
+  if (used >= MONTHLY_QUOTA) {
+    // First-of-next-month 00:00 UTC.
+    const d = new Date(`${week}T00:00:00Z`)
+    const resetsAt = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)
+    return json({ error: 'Monthly report limit reached.', quota: { used, limit: MONTHLY_QUOTA, resetsAt } }, 429)
   }
 
   let payload: any
@@ -313,6 +315,6 @@ Deno.serve(async (req: Request) => {
 
   return json({
     report: row,
-    quota: { used: used + 1, limit: WEEKLY_QUOTA },
+    quota: { used: used + 1, limit: MONTHLY_QUOTA },
   })
 })

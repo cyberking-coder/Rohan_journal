@@ -1,53 +1,48 @@
 // AI report: quota arithmetic, trade summarisation and report shaping.
 //
 // Everything here is pure so it can be unit-tested and, more importantly, so
-// the *same* week-boundary rule runs in the browser (to draw the reset timer)
-// and in the edge function (to enforce the quota). Two implementations of
-// "when does the week roll over" would eventually disagree, and the one the
-// user sees would be the wrong one.
+// the *same* month-boundary rule runs in the browser (to draw the reset
+// timer) and in the edge function (to enforce the quota). Two implementations
+// of "when does the month roll over" would eventually disagree, and the one
+// the user sees would be the wrong one.
 
 import { net } from './stats.js'
 import { closeTime } from './analytics.js'
 import { isJournaled, journalRating } from './journal.js'
 
-// Reports allowed per user per week. The spec calls for a small allowance with
-// a visible reset timer rather than a hard paywall.
-export const WEEKLY_QUOTA = 3
+// Reports allowed per user per month. One deep review per month beats three
+// shallow ones per week — the AI needs enough closed trades to say something
+// meaningful.
+export const WEEKLY_QUOTA = 1      // kept name for callers; semantics now monthly
+export const MONTHLY_QUOTA = 1
 
 const DAY = 86400000
 
 // ---------------------------------------------------------------------------
-// The week
+// The month
 // ---------------------------------------------------------------------------
 
-/**
- * Monday 00:00 UTC of the week containing `ms`.
- *
- * UTC, not the user's timezone: the quota is a billing-shaped fact, and a
- * traveller crossing a date line should not gain or lose a report. The UI is
- * explicit that the reset is UTC so the timer never looks broken.
- */
+/** First-of-month 00:00 UTC of the month containing `ms`. */
 export function weekStart(ms = Date.now()) {
   const d = new Date(ms)
-  const utc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
-  // getUTCDay: Sunday 0 … Saturday 6. Sunday belongs to the week that began
-  // six days earlier, not to the one starting tomorrow.
-  const back = (new Date(utc).getUTCDay() + 6) % 7
-  return utc - back * DAY
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)
 }
 
-/** ISO date (YYYY-MM-DD) of the week bucket — matches `ai_reports.week_start`. */
+/** YYYY-MM-01 of the month bucket — matches `ai_reports.week_start`
+ *  (column name kept for compatibility; semantics now monthly). */
 export function weekStartKey(ms = Date.now()) {
   return new Date(weekStart(ms)).toISOString().slice(0, 10)
 }
 
-/** Milliseconds until the quota resets. */
+/** Milliseconds until the quota resets (first-of-next-month 00:00 UTC). */
 export function msUntilReset(ms = Date.now()) {
-  return weekStart(ms) + 7 * DAY - ms
+  const d = new Date(ms)
+  const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)
+  return next - ms
 }
 
-/** "2d 4h" / "4h 12m" / "12m" — coarse on purpose; a ticking second hand on a
- *  week-long timer is noise. */
+/** "12d 4h" / "4h 12m" / "12m" — coarse on purpose; a ticking second hand on a
+ *  month-long timer is noise. */
 export function formatReset(msLeft) {
   if (!Number.isFinite(msLeft) || msLeft <= 0) return 'now'
   const m = Math.floor(msLeft / 60000)
