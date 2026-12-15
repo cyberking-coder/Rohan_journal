@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { PageHeader, Panel } from '../components/common'
 import RulesMonthlyCheckIn from '../components/RulesMonthlyCheckIn'
+import { GreetingHeader, KpiRow, PnLSummary } from '../components/AnalysisDashboard'
 import Money from '../components/Money'
 import TradingCalendar from '../components/TradingCalendar'
 import StatGrid from '../components/StatGrid'
@@ -39,6 +40,22 @@ export default function Analysis({ trades = [] }) {
     [trades, period, tradeType, tags, tagMode],
   )
   const a = useMemo(() => computeAnalytics(scoped, trades), [scoped, trades])
+
+  // Previous-period analytics drive the KPI tiles' % change pills: the same
+  // window length shifted one window into the past. Comparing like-for-like
+  // avoids "30-day win rate vs all-time win rate" nonsense.
+  const previous = useMemo(() => {
+    const days = PERIODS[period]?.days
+    if (!Number.isFinite(days)) return null
+    const now = Date.now()
+    const start = now - days * 2 * 86400000
+    const end = now - days * 86400000
+    const prev = trades.filter((t) => {
+      const closed = new Date(t.traded_at || t.created_at || 0).getTime()
+      return closed >= start && closed < end
+    })
+    return computeAnalytics(prev, trades)
+  }, [trades, period])
 
   // Deliberately computed from the *period* filter only, ignoring the
   // winners/losers pill. A curve drawn from winners alone rises forever and
@@ -81,6 +98,8 @@ export default function Analysis({ trades = [] }) {
       <PageHeader eyebrow="Deep Dive" title="Analysis" />
       <RulesMonthlyCheckIn />
 
+      <GreetingHeader periodLabel={PERIODS[period]?.label ?? 'All Time'} />
+
       {/* Filters */}
       <div className="card" style={{ padding: 13, marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', gap: 4, background: 'var(--card-2)', borderRadius: 10, padding: 3, overflowX: 'auto' }}>
@@ -117,26 +136,24 @@ export default function Analysis({ trades = [] }) {
         <Empty />
       ) : (
         <>
-          {/* Headline */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 13, marginBottom: 16 }}>
-            <Headline label="Total P&L" delay={0.02} money={a.totalPnl} colored
-              sub={`${a.winCount}W / ${a.lossCount}L`} />
-            <Headline label="Win Rate" delay={0.05} value={`${a.winRate.toFixed(1)}%`}
-              sub={`${a.tradeCount} closed trade${a.tradeCount === 1 ? '' : 's'}`} />
-            <Headline label="Profit Factor" delay={0.08}
-              value={Number.isFinite(a.profitFactor) ? a.profitFactor.toFixed(2) : '∞'}
-              sub={pf.label}
-              subColor={pf.tone === 'good' ? 'var(--mint)' : pf.tone === 'bad' ? 'var(--red)' : 'var(--amber)'} />
-            <Headline label="Expectancy" delay={0.11} money={a.expectancy} colored sub="per trade" />
+          {/* Headline: four finance-dashboard-style KPI tiles + a P&L
+              summary column on wider screens. */}
+          <div style={{
+            display: 'grid', gap: 14, marginBottom: 20,
+            gridTemplateColumns: 'minmax(0, 2.5fr) minmax(260px, 1fr)',
+          }} className="analysis-hero">
+            <div>
+              <KpiRow current={a} previous={previous} />
+              <Panel title="Equity Curve" delay={0.14}
+                right={tradeType !== 'all' && (
+                  <span style={{ fontSize: 10.5, color: 'var(--text-3)' }}>all trades — the pill filter doesn't apply here</span>
+                )}>
+                <EquityDrawdown trades={curveTrades} />
+                <MetricStrip items={strip} />
+              </Panel>
+            </div>
+            <PnLSummary a={a} />
           </div>
-
-          <Panel title="Equity Curve" delay={0.14} style={{ marginBottom: 14 }}
-            right={tradeType !== 'all' && (
-              <span style={{ fontSize: 10.5, color: 'var(--text-3)' }}>all trades — the pill filter doesn’t apply here</span>
-            )}>
-            <EquityDrawdown trades={curveTrades} />
-            <MetricStrip items={strip} />
-          </Panel>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14, marginBottom: 14 }}>
             <Panel title="Win / Loss Distribution" delay={0.16}>

@@ -375,3 +375,11 @@ a { color: inherit; text-decoration: none; }
   animation: shimmer 1.4s infinite linear;
   border-radius: 8px;
 }
+
+/* Analysis hero: side-by-side KPI column + P&L summary on wide screens;
+   stacks on narrow screens so the summary doesn't squash to a slit. */
+@media (max-width: 900px) {
+  .analysis-hero {
+    grid-template-columns: 1fr !important;
+  }
+}
